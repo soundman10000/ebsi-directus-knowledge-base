@@ -5,6 +5,11 @@ const routes: RouteRecordRaw[] = [
     path: '/',
     name: 'welcome',
     component: () => import('../views/Welcome.vue')
+  },
+  {
+    path: '/content',
+    name: 'content',
+    component: () => import('../views/Content.vue')
   }
 ];
 

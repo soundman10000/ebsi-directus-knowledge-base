@@ -1,31 +1,36 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { gql, runQuery } from '../apollo/client';
+import { useRouter } from 'vue-router';
 import type { MenuQueryDataRaw, KbMenuRaw, KbPageRaw, KBMenuItem } from '../types/kb';
+import TreeNode from './TreeNode.vue';
 
 const NESTING_DEPTH = 5;
 const ROOT_NODE = 'ROOT';
 
-const BASE_MENU_FIELDS = `
-  id
-  code
-  sort
-  label
-  page {
+const MENU_FRAGMENT = gql`
+  fragment MenuBaseFields on kb_menu {
     id
     code
+    sort
+    label
+    page {
+      id
+      code
+    }
   }
-`.trim();
+`;
 
 const buildMenuSelection = (levels: number): string =>
   levels <= 0
-    ? BASE_MENU_FIELDS
-    : `${BASE_MENU_FIELDS}
+    ? '...MenuBaseFields'
+    : `...MenuBaseFields
   menu {
     ${buildMenuSelection(levels - 1)}
   }`;
 
 const buildMenuQuery = (levels: number) => gql`
+  ${MENU_FRAGMENT}
   query Menu($root: String!) {
     kb_menu(filter: { code: { _eq: $root } }) {
       ${buildMenuSelection(levels)}
@@ -73,6 +78,24 @@ const fetchMenu = async () => {
 };
 
 onMounted(fetchMenu);
+
+const router = useRouter();
+
+// Reactive open set
+const openIds = ref<Set<string>>(new Set());
+
+const toggle = (id: string) => {
+  const next = new Set(openIds.value);
+  next.has(id) ? next.delete(id) : next.add(id);
+  openIds.value = next;
+};
+
+const isOpen = (id: string) => openIds.value.has(id);
+
+const navigateToPage = (pageId?: string) => {
+  if (!pageId) return;
+  router.push({ name: 'content', query: { id: pageId } });
+};
 </script>
 
 <template>
@@ -83,11 +106,19 @@ onMounted(fetchMenu);
     </div>
 
     <div>
-      <h3 class="text-sm font-semibold mb-1">Result (mapped)</h3>
-      <pre v-if="menuItems.length" class="text-[11px] leading-snug bg-gray-50 border border-gray-200 p-2 rounded overflow-auto max-h-80">
-        {{ menuItems }}
-      </pre>
-      <div v-else-if="!loading && !error" class="text-xs text-gray-500">No data.</div>
+      <h3 class="text-sm font-semibold mb-1">Menu</h3>
+      <ul v-if="menuItems.length" class="text-xs space-y-1">
+        <TreeNode
+          v-for="item in menuItems"
+          :key="item.id"
+          :item="item"
+          :depth="0"
+          :is-open="isOpen"
+          :toggle="toggle"
+          :navigate-to-page="navigateToPage"
+        />
+      </ul>
+      <div v-else-if="!loading && !error" class="text-xs text-gray-500">No items.</div>
     </div>
   </div>
 </template>

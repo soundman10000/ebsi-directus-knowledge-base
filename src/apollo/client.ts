@@ -6,8 +6,11 @@ import {
   NormalizedCacheObject,
   gql,
   ApolloQueryResult,
+  FetchResult,
   DocumentNode,
-  OperationVariables
+  OperationVariables,
+  QueryOptions,
+  MutationOptions
 } from '@apollo/client/core';
 import { setContext } from '@apollo/client/link/context';
 import type { App } from 'vue';
@@ -45,33 +48,37 @@ const authLink = setContext((_, prev) => {
   return { headers };
 });
 
+const normalizeBaseUrl = (url: string): string => {
+  if (!url) return '';
+  if (url === '/') return '';
+  return url.replace(/\/+$/, '');
+};
+
+const buildGraphqlUri = (base: string): string => {
+  if (!base) return '/graphql';
+  return /^https?:\/\//i.test(base) ? `${base}/graphql` : `${base}/graphql`;
+};
+
 const createClient = (): ApolloClient<NormalizedCacheObject> => {
-  const httpLink = new HttpLink({
-    uri: `${apolloBaseUrl}/graphql`,
-  });
+  const httpLink = new HttpLink({ uri: buildGraphqlUri(apolloBaseUrl) });
   return new ApolloClient({
     link: from([authLink, httpLink]),
     cache: new InMemoryCache(),
-    connectToDevTools: import.meta.env.DEV
+    devtools: { enabled: import.meta.env.DEV }
   });
 };
 
 export const initApollo = (baseUrl: string): ApolloClient<NormalizedCacheObject> => {
-  const normalized = baseUrl.replace(/\/+$/, '');
+  const normalized = normalizeBaseUrl(baseUrl);
   if (normalized !== apolloBaseUrl) {
     apolloBaseUrl = normalized;
     client = null;
   }
-  if (!client) {
-    client = createClient();
-  }
-  return client;
+  return getApolloClient();
 };
 
-export const getApolloClient = (): ApolloClient<NormalizedCacheObject> => {
-  if (!client) client = createClient();
-  return client;
-};
+export const getApolloClient = (): ApolloClient<NormalizedCacheObject> =>
+  client ?? (client = createClient());
 
 export const getApolloBaseUrl = (): string => apolloBaseUrl;
 
@@ -90,44 +97,51 @@ export const provideApollo = (app: App, arg?: string | ApolloProvideOptions): vo
   if (typeof arg === 'string') {
     baseUrl = arg;
   } else if (arg) {
-    if (arg.baseUrl) baseUrl = arg.baseUrl;
+    baseUrl = arg.baseUrl ?? baseUrl;
     token = arg.token;
   }
 
-  const c = initApollo(baseUrl);
+  initApollo(baseUrl);
   if (token !== undefined) setAuthToken(token);
-  app.provide(APOLLO_CLIENT_KEY, c);
+
+  app.provide(APOLLO_CLIENT_KEY, getApolloClient());
   app.provide(APOLLO_BASE_URL_KEY, getApolloBaseUrl());
 };
 
-export const runQuery = async <
-  TData = any,
-  TVars extends OperationVariables = OperationVariables
->(
+const buildQuery = <TData = any, TVars extends OperationVariables = OperationVariables>(
   query: DocumentNode,
   variables?: TVars
-): Promise<ApolloQueryResult<TData>> => {
-  return getApolloClient().query<TData, TVars>({
-    query,
-    variables,
-    fetchPolicy: 'network-only'
-  });
-};
+): QueryOptions<TVars, TData> => ({
+  query,
+  variables,
+  fetchPolicy: 'network-only',
+});
 
-export const runMutation = async <
-  TData = any,
-  TVars extends OperationVariables = OperationVariables
->(
+const buildMutation = <TData = any, TVars extends OperationVariables = OperationVariables>(
   mutation: DocumentNode,
   variables?: TVars
-) => {
-  return getApolloClient().mutate<TData, TVars>({
-    mutation,
-    variables
-  });
-};
+): MutationOptions<TData, TVars> => ({
+  mutation,
+  variables,
+});
 
-// Example:
-// const SAMPLE_QUERY = gql`query Ping { ping }`;
-// runQuery(SAMPLE_QUERY).then(res => console.log(res.data));
+function exec<TData, TVars extends OperationVariables>(fn: 'query', doc: DocumentNode, variables?: TVars): Promise<ApolloQueryResult<TData>>;
+function exec<TData, TVars extends OperationVariables>(fn: 'mutate', doc: DocumentNode, variables?: TVars): Promise<FetchResult<TData>>;
+function exec<TData, TVars extends OperationVariables>(fn: 'query' | 'mutate', doc: DocumentNode, variables?: TVars) {
+  const apollo = getApolloClient();
+  return fn === 'query'
+    ? apollo.query<TData, TVars>(buildQuery<TData, TVars>(doc, variables))
+    : apollo.mutate<TData, TVars>(buildMutation<TData, TVars>(doc, variables));
+}
+
+export const runQuery = <TData = any, TVars extends OperationVariables = OperationVariables>(
+  query: DocumentNode,
+  variables?: TVars
+): Promise<ApolloQueryResult<TData>> => exec<TData, TVars>('query', query, variables);
+
+export const runMutation = <TData = any, TVars extends OperationVariables = OperationVariables>(
+  mutation: DocumentNode,
+  variables?: TVars
+): Promise<FetchResult<TData>> => exec<TData, TVars>('mutate', mutation, variables);
+
 export { gql };

@@ -10,9 +10,10 @@
     "type-check": "vue-tsc --noEmit"
   },
   "dependencies": {
-    "@apollo/explorer": "^3.7.4",
     "vue": "^3.5.22",
-    "vue-router": "^4.4.5"
+    "vue-router": "^4.4.5",
+    "@apollo/client": "^3.10.8",
+    "graphql": "^16.9.0"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.1",

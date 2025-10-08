@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import NavBar from './components/NavBar.vue'
 import { ref, onBeforeUnmount } from 'vue'
+import { RouterView } from 'vue-router'
 
 const sidebarWidth = ref(250)
 const isResizing = ref(false)
@@ -55,8 +56,7 @@ onBeforeUnmount(() => stopResize())
     ></div>
 
     <div class="flex-1 bg-white p-6">
-      <h1 class="app-title mb-4">Main Area</h1>
-      <p class="text-gray-700">This is the main content column.</p>
+      <RouterView />
     </div>
   </div>
 </template>

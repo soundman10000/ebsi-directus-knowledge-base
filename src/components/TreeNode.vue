@@ -69,7 +69,6 @@ const onLabelClick = () => {
       </span>
     </div>
 
-    <!-- Replace old direct <ul v-if> with animated transition -->
     <transition name="tree-children">
       <ul
         v-if="hasChildren() && open()"
@@ -90,7 +89,6 @@ const onLabelClick = () => {
 </template>
 
 <style scoped>
-/* Optional: subtle focus outline if you later add keyboard nav */
 [role="button"]:focus {
   outline: 2px solid #2563eb;
   outline-offset: 2px;
@@ -106,7 +104,7 @@ const onLabelClick = () => {
 .tree-children-enter-to,
 .tree-children-leave-from {
   opacity: 1;
-  max-height: 500px; /* large enough to fit typical subtree */
+  max-height: 500px;
   transform: translateY(0);
 }
 

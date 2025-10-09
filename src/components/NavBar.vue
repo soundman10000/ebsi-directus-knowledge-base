@@ -4,6 +4,7 @@ import { gql, runQuery } from '../apollo/client';
 import { useRouter } from 'vue-router';
 import type { MenuQueryDataRaw, KbMenuRaw, KbPageRaw, KBMenuItem } from '../types/kb';
 import TreeNode from './TreeNode.vue';
+import logoUrl from '../assets/logo.png';
 
 const NESTING_DEPTH = 5;
 const ROOT_NODE = 'ROOT';
@@ -81,7 +82,6 @@ onMounted(fetchMenu);
 
 const router = useRouter();
 
-// Reactive open set
 const openIds = ref<Set<string>>(new Set());
 
 const toggle = (id: string) => {
@@ -94,19 +94,25 @@ const isOpen = (id: string) => openIds.value.has(id);
 
 const navigateToPage = (pageId?: string) => {
   if (!pageId) return;
-  router.push({ name: 'content', query: { id: pageId } });
+  router.push({ name: 'content', params: { id: pageId } });
 };
 </script>
 
 <template>
-  <div class="space-y-3">
-    <div class="flex items-center gap-2">
-      <div v-if="loading" class="animate-spin h-4 w-4 border-2 border-gray-400 border-t-transparent rounded-full"></div>
-      <span v-if="error" class="text-red-600 text-xs">Error: {{ error.message }}</span>
+  <div class="-m-4 flex flex-col h-full">
+    <div class="kb-header rounded-none !p-0 text-[18px] leading-snug font-semibold tracking-wide">
+      <div class="flex items-center gap-4 px-4 py-2">
+        <img :src="logoUrl" alt="Logo" class="h-10 w-10 object-contain" />
+        <span>Knowledge Base</span>
+      </div>
     </div>
 
-    <div>
-      <h3 class="text-sm font-semibold mb-1">Menu</h3>
+    <div class="flex-1 overflow-y-auto px-4 pt-0 pb-4">
+      <div class="flex items-center gap-2 mb-2">
+        <div v-if="loading" class="animate-spin h-4 w-4 border-2 border-gray-400 border-t-transparent rounded-full"></div>
+        <span v-if="error" class="text-red-600 text-xs">Error: {{ error.message }}</span>
+      </div>
+
       <ul v-if="menuItems.length" class="text-xs space-y-1">
         <TreeNode
           v-for="item in menuItems"

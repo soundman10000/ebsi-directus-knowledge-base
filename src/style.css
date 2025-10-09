@@ -2,9 +2,19 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --emp-blue: #0077b7;
+  --text-primary-color: #ffffff;
+}
+
 @layer components {
   .app-title {
     @apply text-xl font-semibold;
+  }
+  .kb-header {
+    background: var(--emp-blue);
+    color: var(--text-primary-color);
+    @apply rounded-md px-3 py-2 text-sm font-semibold tracking-wide shadow-sm;
   }
 }
 

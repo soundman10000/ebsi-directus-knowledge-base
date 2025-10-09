@@ -4,6 +4,8 @@ import BlockTitle from './blocks/BlockTitle.vue';
 import BlockContainer from './blocks/BlockContainer.vue';
 import BlockMarkdown from './blocks/BlockMarkdown.vue';
 
+defineOptions({ inheritAttrs: false }); // Prevent extraneous attrs (as-element) from being passed down
+
 const props = defineProps<{
   typeName?: string | null;
   id?: string | null;

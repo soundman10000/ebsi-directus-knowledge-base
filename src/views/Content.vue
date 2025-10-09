@@ -53,6 +53,8 @@ const fetchPage = async () => {
     page.value = null;
     return;
   }
+  // Clear previous content so children unmount while loading new id
+  page.value = null;
   loading.value = true;
   error.value = null;
   try {
@@ -83,22 +85,26 @@ const formatDate = (iso?: string | null) => {
   }
 };
 
+const getName = (u?: { first_name?: string | null; last_name?: string | null } | null): string => {
+  const first = (u?.first_name || '').trim();
+  const last = (u?.last_name || '').trim();
+  const full = `${first} ${last}`.trim();
+  return full || 'Unknown User';
+};
+
 const metaLine = computed(() => {
-  if (!page.value) return '';
-  const createdName = page.value.user_created
-    ? `${(page.value.user_created.first_name || '').trim()} ${(page.value.user_created.last_name || '').trim()}`.trim() || 'Unknown User'
-    : 'Unknown User';
-  const updatedName = page.value.user_updated
-    ? `${(page.value.user_updated.first_name || '').trim()} ${(page.value.user_updated.last_name || '').trim()}`.trim() || createdName
-    : createdName;
-  const dateRef = page.value.date_updated || page.value.date_created;
-  const dateStr = formatDate(dateRef);
+  const p = page.value;
+  if (!p) return '';
+  const createdName = getName(p.user_created);
+  const updatedName = p.user_updated ? getName(p.user_updated) : createdName;
+  const dateStr = formatDate(p.date_updated || p.date_created);
   return `Created by ${createdName}, last modified by ${updatedName} on ${dateStr}`;
 });
+
 </script>
 
 <template>
-  <div class="space-y-5 -mt-4">
+  <div class="space-y-5 -mt-4" :key="pageId">
     <div class="flex items-center gap-3 mt-0">
       <div v-if="loading" class="animate-spin h-5 w-5 border-2 border-gray-400 border-t-transparent rounded-full"></div>
       <span v-if="error" class="text-sm text-red-600">Error: {{ error.message }}</span>
@@ -108,21 +114,23 @@ const metaLine = computed(() => {
       {{ pageId ? 'No page found.' : 'No page id provided.' }}
     </div>
 
-    <div v-if="page" class="space-y-5">
-      <BlockDispatcher
-        v-if="page.title"
-        :type-name="page.title.__typename"
-        :id="page.title.id"
-      />
-      <p v-if="metaLine" class="text-xs text-gray-500">
+    <div v-if="page" class="space-y-4">
+      <div v-if="page.title" class="page-title-block">
+        <BlockDispatcher
+          :key="`title-${page.title.id}`"
+          :type-name="page.title.__typename"
+          :id="page.title.id"
+        />
+      </div>
+      <p v-if="metaLine" class="text-xs text-gray-500 pl-6">
         {{ metaLine }}
       </p>
 
       <div>
         <div v-if="page.components?.length" class="space-y-4">
           <BlockDispatcher
-            v-for="(c, idx) in page.components"
-            :key="idx"
+            v-for="c in page.components"
+            :key="c.kb_container_id?.id || JSON.stringify(c)"
             :type-name="c.kb_container_id?.__typename"
             :id="c.kb_container_id?.id"
           />

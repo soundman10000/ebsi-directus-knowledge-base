@@ -55,7 +55,7 @@ const headingClass = computed(() => variantClasses[headingTag.value] || variantC
 </script>
 
 <template>
-  <div class="mb-6">
+  <div>
     <div v-if="loading" class="animate-spin h-5 w-5 border-2 border-gray-400 border-t-transparent rounded-full"></div>
     <div v-else-if="error" class="text-sm text-red-600">Error: {{ error.message }}</div>
     <div v-else-if="block">

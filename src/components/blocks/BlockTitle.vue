@@ -57,7 +57,7 @@ const headingClass = computed(() => variantClasses[headingTag.value] || variantC
 
 <template>
   <div>
-    <SkeletonLoader v-if="loading" :lines="1" line-height="1.75rem" />
+    <SkeletonLoader v-if="loading" :lines="1" />
     <div v-else-if="error" class="text-sm text-red-600">Error: {{ error.message }}</div>
     <div v-else-if="block">
       <component

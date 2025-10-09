@@ -6,7 +6,7 @@ const props = withDefaults(defineProps<{
   rounded?: string;
 }>(), {
   lines: 3,
-  lineHeight: '0.85rem',
+  lineHeight: '1.50rem',
   gap: '0.55rem',
   rounded: '4px'
 });

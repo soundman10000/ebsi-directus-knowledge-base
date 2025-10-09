@@ -62,7 +62,7 @@ onMounted(load);
 
 <template>
   <section class="max-w-none">
-    <SkeletonLoader v-if="loading" :lines="4" />
+    <SkeletonLoader v-if="loading" :lines="3" />
     <div v-else-if="error" class="text-xs text-red-600">
       Error: {{ error.message }}
     </div>

@@ -2,7 +2,7 @@
 import { ref, onMounted } from 'vue';
 import { gql, runQuery } from '../../apollo/client';
 import BlockDispatcher from '../BlockDispatcher.vue';
-import SkeletonLoader from '../SkeletonLoader.vue'; // added
+import SkeletonLoader from '../SkeletonLoader.vue';
 
 const props = defineProps<{ id: string }>();
 
@@ -52,7 +52,7 @@ onMounted(load);
 
 <template>
   <div v-if="error" class="text-xs text-red-600">Error: {{ error.message }}</div>
-  <SkeletonLoader v-else-if="loading" :lines="3" />
+  <SkeletonLoader v-else-if="loading" :lines="2" />
   <template v-else-if="container">
     <template v-if="container.components?.length">
       <BlockDispatcher

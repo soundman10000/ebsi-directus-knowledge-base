@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue';
 import { gql, runQuery } from '../../apollo/client';
 import BlockDispatcher from '../BlockDispatcher.vue';
+import SkeletonLoader from '../SkeletonLoader.vue'; // added
 
 const props = defineProps<{ id: string }>();
 
@@ -10,28 +11,17 @@ const error = ref<Error | null>(null);
 const container = ref<any | null>(null);
 
 const QUERY = gql`
-  fragment IdBlockMarkdown on kb_block_markdown {
-    id
-  }
-  fragment IdBlockText on kb_block_text {
-    id
-  }
-  fragment IdBlockTitle on kb_block_title {
-    id
-  }
-  fragment IdContainer on kb_container {
-    id
-  }
+  fragment IdBlockMarkdown on kb_block_markdown { id }
+  fragment IdBlockText on kb_block_text { id }
+  fragment IdBlockTitle on kb_block_title { id }
+  fragment IdContainer on kb_container { id }
 
   query KbPageKbContainerById($id: ID!) {
     kb_container_by_id(id: $id) {
       id
       components {
         id
-        kb_container_id {
-          id
-          code
-        }
+        kb_container_id { id code }
         item {
           __typename
           ...IdBlockMarkdown
@@ -61,8 +51,8 @@ onMounted(load);
 </script>
 
 <template>
-  <div v-if="loading">Loading...</div>
-  <div v-else-if="error">Error: {{ error.message }}</div>
+  <div v-if="error" class="text-xs text-red-600">Error: {{ error.message }}</div>
+  <SkeletonLoader v-else-if="loading" :lines="3" />
   <template v-else-if="container">
     <template v-if="container.components?.length">
       <BlockDispatcher

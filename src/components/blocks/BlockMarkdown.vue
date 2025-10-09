@@ -3,6 +3,7 @@ import { ref, onMounted, computed } from 'vue';
 import { gql, runQuery } from '../../apollo/client';
 import type { KbBlockMarkdownRaw } from '../../types/kb';
 import MarkdownIt from 'markdown-it';
+import SkeletonLoader from '../SkeletonLoader.vue';
 
 const props = defineProps<{ id: string }>();
 
@@ -30,7 +31,6 @@ const rawContent = computed<string>(() => block.value?.content ?? '');
 
 const sanitizedContent = computed<string>(() => {
   let c = rawContent.value;
-  c = c.replace(/<\/br>\s*/gi, '\n\n');
   c = c.replace(/\r\n/g, '\n');
   c = c.replace(/^\t+/gm, m => '  '.repeat(m.length));
   c = c.replace(/(^|\n)([^|\n].*)\n\|/g, (_m, p1, prev) => `${p1}${prev}\n\n|`);
@@ -62,7 +62,7 @@ onMounted(load);
 
 <template>
   <section class="max-w-none">
-    <div v-if="loading" class="animate-spin h-4 w-4 border-2 border-gray-400 border-t-transparent rounded-full"></div>
+    <SkeletonLoader v-if="loading" :lines="4" />
     <div v-else-if="error" class="text-xs text-red-600">
       Error: {{ error.message }}
     </div>

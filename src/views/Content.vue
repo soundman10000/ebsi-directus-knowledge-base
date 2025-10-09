@@ -53,7 +53,6 @@ const fetchPage = async () => {
     page.value = null;
     return;
   }
-  // Clear previous content so children unmount while loading new id
   page.value = null;
   loading.value = true;
   error.value = null;
@@ -106,7 +105,7 @@ const metaLine = computed(() => {
 <template>
   <div class="space-y-5 -mt-4" :key="pageId">
     <div class="flex items-center gap-3 mt-0">
-      <div v-if="loading" class="animate-spin h-5 w-5 border-2 border-gray-400 border-t-transparent rounded-full"></div>
+      <div v-if="loading"></div>
       <span v-if="error" class="text-sm text-red-600">Error: {{ error.message }}</span>
     </div>
 

@@ -34,9 +34,9 @@ onBeforeUnmount(() => stopResize())
 </script>
 
 <template>
-  <div class="flex flex-row min-h-screen">
+  <div class="flex flex-row h-screen overflow-hidden">
     <aside
-      class="h-screen bg-gray-100 border-r border-gray-100 flex flex-col flex-shrink-0"
+      class="h-full bg-gray-100 border-r border-gray-100 flex flex-col flex-shrink-0"
       :style="{ width: sidebarWidth + 'px' }"
     >
       <div class="flex-1 overflow-y-auto p-4 text-sm text-gray-600">
@@ -55,7 +55,7 @@ onBeforeUnmount(() => stopResize())
       title="Drag to resize"
     ></div>
 
-    <div class="flex-1 bg-white p-6">
+    <div class="flex-1 bg-white overflow-y-auto px-6 py-2">
       <RouterView />
     </div>
   </div>

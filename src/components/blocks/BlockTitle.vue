@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue';
 import { gql, runQuery } from '../../apollo/client';
+import SkeletonLoader from '../SkeletonLoader.vue';
 import type { KbBlockTitleQueryData, KbBlockTitleVars, KbBlockTitleRaw } from '../../types/kb';
 
 const props = defineProps<{
@@ -56,7 +57,7 @@ const headingClass = computed(() => variantClasses[headingTag.value] || variantC
 
 <template>
   <div>
-    <div v-if="loading" class="animate-spin h-5 w-5 border-2 border-gray-400 border-t-transparent rounded-full"></div>
+    <SkeletonLoader v-if="loading" :lines="1" line-height="1.75rem" />
     <div v-else-if="error" class="text-sm text-red-600">Error: {{ error.message }}</div>
     <div v-else-if="block">
       <component

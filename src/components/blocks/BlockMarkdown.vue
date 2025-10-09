@@ -122,4 +122,55 @@ onMounted(load);
 :deep(.prose table) {
   overflow: hidden;
 }
+
+:deep(.prose h1),
+:deep(.prose h2),
+:deep(.prose h3),
+:deep(.prose h4),
+:deep(.prose h5),
+:deep(.prose h6) {
+  font-weight: 600;
+  line-height: 1.25;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+:deep(.prose h1) {
+  font-size: 1.875rem; /* ~30px */
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: .25rem;
+}
+:deep(.prose h2) {
+  font-size: 1.5rem; /* 24px */
+}
+:deep(.prose h3) {
+  font-size: 1.25rem; /* 20px */
+}
+:deep(.prose h4) {
+  font-size: 1.125rem; /* 18px */
+}
+:deep(.prose h5) {
+  font-size: 1rem; /* 16px */
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  font-weight: 500;
+}
+:deep(.prose h6) {
+  font-size: 0.875rem; /* 14px */
+  font-weight: 500;
+  color: #6b7280;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+:deep(.prose h3 + ul),
+:deep(.prose h4 + ul),
+:deep(.prose h5 + ul),
+:deep(.prose h6 + ul) {
+  margin-top: .25rem;
+}
 </style>

@@ -67,7 +67,11 @@ const mainContentStyle = computed(() => ({
       <RouterView />
     </div>
 
-    <RightDrawer v-model="drawerOpen" :width="drawerWidth" />
+    <RightDrawer v-model="drawerOpen" :width="drawerWidth">
+      <template #title>Audience</template>
+      <!-- Optional: content slot (leave empty or populate later) -->
+      <template #content></template>
+    </RightDrawer>
   </div>
 </template>
 

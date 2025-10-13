@@ -13,8 +13,9 @@ const drawerWidth = 360;
     </div>
 
     <RightDrawer v-model="drawerOpen" :width="drawerWidth">
-      <template #title>
-        Audience
+      <template #title>Audience</template>
+      <template #header>
+        <h2 class="text-sm font-semibold text-gray-700 truncate">Audience</h2>
       </template>
       <template #content>
         <!-- Audience management content goes here later -->

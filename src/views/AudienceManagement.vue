@@ -2,6 +2,7 @@
 import { ref, watch } from 'vue';
 import RightDrawer from '../components/RightDrawer.vue';
 import AudiencePicker from '../components/AudiencePicker.vue';
+import { useAudienceStore } from '../store/audienceStore';
 
 const props = withDefaults(defineProps<{
   open?: boolean;
@@ -19,7 +20,18 @@ const internalOpen = ref<boolean>(props.open);
 watch(() => props.open, v => { internalOpen.value = v; });
 watch(internalOpen, v => emit('update:open', v));
 
-const selectedAudience = ref<string | null>(null);
+const { audience, set } = useAudienceStore();
+const selectedAudience = ref<string[] | null>(audience.value.length ? [...audience.value] : []);
+
+watch(selectedAudience, v => {
+  set(v || []);
+});
+
+watch(audience, v => {
+  if (!selectedAudience.value || JSON.stringify([...selectedAudience.value].sort()) !== JSON.stringify([...v].sort())) {
+    selectedAudience.value = [...v];
+  }
+});
 </script>
 
 <template>

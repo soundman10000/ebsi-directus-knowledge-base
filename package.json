@@ -14,7 +14,8 @@
     "graphql": "^16.9.0",
     "markdown-it": "^14.1.0",
     "vue": "^3.5.22",
-    "vue-router": "^4.4.5"
+    "vue-router": "^4.4.5",
+    "mitt": "^3.0.1"
   },
   "devDependencies": {
     "@types/markdown-it": "^14.1.2",

@@ -8,6 +8,8 @@ import type {
   KbPageByIdVars,
   KbPageByIdRaw
 } from '../types/kb';
+import { onMounted, onBeforeUnmount } from 'vue';
+import { eventBus } from '../eventBus';
 
 const PAGE_QUERY = gql`
   fragment UserNameFields on directus_users {
@@ -46,6 +48,20 @@ const page = ref<KbPageByIdRaw | null>(null);
 
 const route = useRoute();
 const pageId = computed(() => route.params.id as string | undefined);
+
+let off: (() => void) | null = null;
+
+onMounted(() => {
+  const handler = () => {
+    alert('audience changed');
+  };
+  eventBus.on('audience-changed', handler);
+  off = () => eventBus.off('audience-changed', handler);
+});
+
+onBeforeUnmount(() => {
+  off && off();
+});
 
 const fetchPage = async () => {
   const id = pageId.value;

@@ -15,6 +15,7 @@ const QUERY = gql`
   fragment IdBlockText on kb_block_text { id }
   fragment IdBlockTitle on kb_block_title { id }
   fragment IdContainer on kb_container { id }
+  fragment IdBlockImage on kb_block_image { id }
 
   query KbPageKbContainerById($id: ID!) {
     kb_container_by_id(id: $id) {
@@ -28,6 +29,7 @@ const QUERY = gql`
           ...IdBlockText
           ...IdBlockTitle
           ...IdContainer
+          ...IdBlockImage
         }
       }
     }

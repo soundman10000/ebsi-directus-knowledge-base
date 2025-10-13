@@ -113,3 +113,13 @@ export interface KbBlockMarkdownRaw {
   id: string;
   content?: string | null;
 }
+
+export interface BlockImageQueryData {
+  kb_block_image_by_id: {
+    id: string;
+    code?: string | null;
+    content?: { id: string } | null;
+    date_created?: string | null;
+    date_updated?: string | null;
+  } | null;
+}

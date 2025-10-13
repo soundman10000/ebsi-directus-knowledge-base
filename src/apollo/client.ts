@@ -144,4 +144,18 @@ export const runMutation = <TData = any, TVars extends OperationVariables = Oper
   variables?: TVars
 ): Promise<FetchResult<TData>> => exec<TData, TVars>('mutate', mutation, variables);
 
+export const getAssetUrl = (assetId: string): string => {
+  const base = normalizeBaseUrl(apolloBaseUrl);
+  return `${base}/assets/${assetId}`;
+};
+
+export const fetchAssetBlob = async (assetId: string, signal?: AbortSignal): Promise<Blob> => {
+  const res = await fetch(getAssetUrl(assetId), {
+    headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
+    signal
+  });
+  if (!res.ok) throw new Error(`Asset fetch failed (${res.status})`);
+  return res.blob();
+};
+
 export { gql };

@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import BlockTitle from './blocks/BlockTitle.vue';
 import BlockContainer from './blocks/BlockContainer.vue';
 import BlockMarkdown from './blocks/BlockMarkdown.vue';
+import BlockImage from './blocks/BlockImage.vue';
 
 defineOptions({ inheritAttrs: false });
 
@@ -14,7 +15,8 @@ const props = defineProps<{
 const registry: Record<string, any> = {
   kb_block_title: BlockTitle,
   kb_container: BlockContainer,
-  kb_block_markdown: BlockMarkdown
+  kb_block_markdown: BlockMarkdown,
+  kb_block_image: BlockImage
 };
 
 const resolved = computed(() =>

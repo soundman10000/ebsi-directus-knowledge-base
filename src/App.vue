@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import NavBar from './components/NavBar.vue'
-import { ref, onBeforeUnmount } from 'vue'
+import RightDrawer from './components/RightDrawer.vue'
+import { ref, onBeforeUnmount, computed } from 'vue'
 import { RouterView } from 'vue-router'
 
 const sidebarWidth = ref(250)
@@ -8,13 +9,13 @@ const isResizing = ref(false)
 const minWidth = 160
 const maxWidth = 600
 
-function onMouseMove(e: MouseEvent) {
+const onMouseMove = (e: MouseEvent) => {
   if (!isResizing.value) return
   const newWidth = Math.min(maxWidth, Math.max(minWidth, e.clientX))
   sidebarWidth.value = newWidth
 }
 
-function stopResize() {
+const stopResize = () => {
   if (!isResizing.value) return
   isResizing.value = false
   window.removeEventListener('mousemove', onMouseMove)
@@ -22,7 +23,7 @@ function stopResize() {
   document.body.classList.remove('select-none', 'cursor-col-resize')
 }
 
-function startResize(e: MouseEvent) {
+const startResize = (e: MouseEvent) => {
   e.preventDefault()
   isResizing.value = true
   window.addEventListener('mousemove', onMouseMove)
@@ -31,6 +32,13 @@ function startResize(e: MouseEvent) {
 }
 
 onBeforeUnmount(() => stopResize())
+
+const drawerWidth = 360
+const drawerOpen = ref(false)
+const mainContentStyle = computed(() => ({
+  marginRight: drawerOpen.value ? drawerWidth + 'px' : '0',
+  transition: 'margin-right 0.28s cubic-bezier(.4,0,.2,1)'
+}))
 </script>
 
 <template>
@@ -55,9 +63,11 @@ onBeforeUnmount(() => stopResize())
       title="Drag to resize"
     ></div>
 
-    <div class="flex-1 bg-white overflow-y-auto px-6 py-2">
+    <div class="flex-1 bg-white overflow-y-auto px-6 py-2 main-content" :style="mainContentStyle">
       <RouterView />
     </div>
+
+    <RightDrawer v-model="drawerOpen" :width="drawerWidth" />
   </div>
 </template>
 

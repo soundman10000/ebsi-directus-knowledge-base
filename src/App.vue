@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import NavBar from './components/NavBar.vue'
-import RightDrawer from './components/RightDrawer.vue'
 import { ref, onBeforeUnmount, computed } from 'vue'
 import { RouterView } from 'vue-router'
+import AudienceManagement from './views/AudienceManagement.vue'
 
 const sidebarWidth = ref(250)
 const isResizing = ref(false)
@@ -14,7 +14,6 @@ const onMouseMove = (e: MouseEvent) => {
   const newWidth = Math.min(maxWidth, Math.max(minWidth, e.clientX))
   sidebarWidth.value = newWidth
 }
-
 const stopResize = () => {
   if (!isResizing.value) return
   isResizing.value = false
@@ -22,7 +21,6 @@ const stopResize = () => {
   window.removeEventListener('mouseup', stopResize)
   document.body.classList.remove('select-none', 'cursor-col-resize')
 }
-
 const startResize = (e: MouseEvent) => {
   e.preventDefault()
   isResizing.value = true
@@ -30,13 +28,13 @@ const startResize = (e: MouseEvent) => {
   window.addEventListener('mouseup', stopResize)
   document.body.classList.add('select-none', 'cursor-col-resize')
 }
-
 onBeforeUnmount(() => stopResize())
 
-const drawerWidth = 360
-const drawerOpen = ref(false)
+// Audience drawer integration
+const audienceDrawerWidth = 360
+const audienceDrawerOpen = ref(false)
 const mainContentStyle = computed(() => ({
-  marginRight: drawerOpen.value ? drawerWidth + 'px' : '0',
+  marginRight: audienceDrawerOpen.value ? audienceDrawerWidth + 'px' : '0',
   transition: 'margin-right 0.28s cubic-bezier(.4,0,.2,1)'
 }))
 </script>
@@ -63,15 +61,15 @@ const mainContentStyle = computed(() => ({
       title="Drag to resize"
     ></div>
 
-    <div class="flex-1 bg-white overflow-y-auto px-6 py-2 main-content" :style="mainContentStyle">
+    <div class="flex-1 bg-white overflow-y-auto px-6 py-2" :style="mainContentStyle">
       <RouterView />
     </div>
 
-    <RightDrawer v-model="drawerOpen" :width="drawerWidth">
-      <template #title>Audience</template>
-      <!-- Optional: content slot (leave empty or populate later) -->
-      <template #content></template>
-    </RightDrawer>
+    <!-- Audience Management Drawer (controls pushing layout) -->
+    <AudienceManagement
+      v-model:open="audienceDrawerOpen"
+      :width="audienceDrawerWidth"
+    />
   </div>
 </template>
 

@@ -123,3 +123,13 @@ export interface BlockImageQueryData {
     date_updated?: string | null;
   } | null;
 }
+
+
+export interface AudienceItem {
+  metadata?: { code?: string | null } | null;
+  name?: string | null;
+}
+
+export interface AudienceQueryData {
+  audience: AudienceItem[] | null;
+}

@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount, computed } from 'vue';
+import { ref, onMounted, onBeforeUnmount, computed, watch } from 'vue';
 
 const props = withDefaults(defineProps<{
   modelValue?: boolean;
   width?: number;
   zIndex?: number;
+  defaultOpen?: boolean; // added back
 }>(), {
   modelValue: undefined,
   width: 360,
-  zIndex: 40
+  zIndex: 40,
+  defaultOpen: false
 });
 
 const emit = defineEmits<{
@@ -33,22 +35,21 @@ const close = () => { if (open.value) open.value = false; };
 const onGlobalPointer = (e: Event) => {
   const target = e.target as Node | null;
   if (!target) return;
-  if (
-    open.value &&
-    panelEl.value &&
-    tabEl.value &&
-    !panelEl.value.contains(target) &&
-    !tabEl.value.contains(target)
-  ) close();
+  if (open.value && panelEl.value && tabEl.value && !panelEl.value.contains(target) && !tabEl.value.contains(target)) close();
 };
 
 onMounted(() => {
   window.addEventListener('mousedown', onGlobalPointer, true);
   window.addEventListener('touchstart', onGlobalPointer, true);
+  if (!isControlled.value && props.defaultOpen) open.value = true; // auto-open
 });
 onBeforeUnmount(() => {
   window.removeEventListener('mousedown', onGlobalPointer, true);
   window.removeEventListener('touchstart', onGlobalPointer, true);
+});
+
+watch(() => props.defaultOpen, v => {
+  if (v && !isControlled.value) open.value = true;
 });
 </script>
 

@@ -1,46 +1,46 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router';
-import { computed, watch, ref } from 'vue';
+import { computed, watch, ref, onMounted, onBeforeUnmount } from 'vue';
 import { gql, runQuery } from '../apollo/client';
 import BlockDispatcher from '../components/BlockDispatcher.vue';
-import type {
-  KbPageByIdQueryData,
-  KbPageByIdVars,
-  KbPageByIdRaw
-} from '../types/kb';
-import { onMounted, onBeforeUnmount } from 'vue';
-import { eventBus } from '../eventBus';
+import type { KbPageByIdQueryData, KbPageByIdVars, KbPageByIdRaw } from '../types/kb';
+import { eventBus } from '../events/eventBus';
+import { useAudienceStore } from '../store/audienceStore';
+import { formatDate } from 'utilities';
 
-const PAGE_QUERY = gql`
-  fragment UserNameFields on directus_users {
-    first_name
-    last_name
-  }
+const { audience } = useAudienceStore();
+const audienceCodes = computed(() => audience.value);
 
-  query KbPageById($id: ID!) {
-    kb_page_by_id(id: $id) {
-      code
-      title {
-        __typename
-        id
-      }
-      date_created
-      user_created {
-        ...UserNameFields
-      }
-      date_updated
-      user_updated {
-        ...UserNameFields
-      }
-      components {
-        kb_container_id {
-          __typename
-          id
+const buildPageQuery = (codes: string[]) => {
+  const codesLiteral = codes.map(c => `"${c.replace(/"/g, '\\"')}"`).join(', ');
+  const filterBody = codes.length
+    ? `_or: [
+        { audience: { id: { _null: true } } },
+        { audience: { metadata: { code: { _in: [${codesLiteral}] } } } }
+      ]`
+    : `audience: { id: { _null: true } }`;
+
+  return gql`
+    fragment UserNameFields on directus_users {
+      first_name
+      last_name
+    }
+
+    query KbPageById($id: ID!) {
+      kb_page_by_id(id: $id) {
+        code
+        title { __typename id }
+        date_created
+        user_created { ...UserNameFields }
+        date_updated
+        user_updated { ...UserNameFields }
+        components(filter: { ${filterBody} }) {
+          kb_container_id { __typename id }
         }
       }
     }
-  }
-`;
+  `;
+};
 
 const loading = ref(false);
 const error = ref<Error | null>(null);
@@ -51,29 +51,18 @@ const pageId = computed(() => route.params.id as string | undefined);
 
 let off: (() => void) | null = null;
 
-onMounted(() => {
-  const handler = () => {
-    alert('audience changed');
-  };
-  eventBus.on('audience-changed', handler);
-  off = () => eventBus.off('audience-changed', handler);
-});
-
-onBeforeUnmount(() => {
-  off && off();
-});
-
 const fetchPage = async () => {
   const id = pageId.value;
   if (!id) {
     page.value = null;
     return;
   }
-  page.value = null;
   loading.value = true;
   error.value = null;
+  page.value = null;
   try {
-    const { data } = await runQuery<KbPageByIdQueryData, KbPageByIdVars>(PAGE_QUERY, { id });
+    const QUERY = buildPageQuery(audienceCodes.value);
+    const { data } = await runQuery<KbPageByIdQueryData, KbPageByIdVars>(QUERY, { id });
     page.value = data.kb_page_by_id;
   } catch (e: any) {
     error.value = e;
@@ -83,22 +72,17 @@ const fetchPage = async () => {
   }
 };
 
-watch(pageId, () => {
+watch([pageId, audienceCodes], () => {
   fetchPage();
 }, { immediate: true });
 
-const formatDate = (iso?: string | null) => {
-  if (!iso) return 'Unknown Date';
-  try {
-    return new Intl.DateTimeFormat('en-US', {
-      month: 'short',
-      day: '2-digit',
-      year: 'numeric'
-    }).format(new Date(iso));
-  } catch {
-    return iso;
-  }
-};
+onMounted(() => {
+  const handler = () => fetchPage();
+  eventBus.on('audience-changed', handler);
+  off = () => eventBus.off('audience-changed', handler);
+});
+
+onBeforeUnmount(() => { off && off(); });
 
 const getName = (u?: { first_name?: string | null; last_name?: string | null } | null): string => {
   const first = (u?.first_name || '').trim();
@@ -115,7 +99,6 @@ const metaLine = computed(() => {
   const dateStr = formatDate(p.date_updated || p.date_created);
   return `Created by ${createdName}, last modified by ${updatedName} on ${dateStr}`;
 });
-
 </script>
 
 <template>
@@ -137,7 +120,7 @@ const metaLine = computed(() => {
           :id="page.title.id"
         />
       </div>
-      <p v-if="metaLine" class="text-xs text-gray-500 pl-6">
+      <p v-if="!loading"class="text-xs text-gray-500 pl-6">
         {{ metaLine }}
       </p>
 
@@ -150,7 +133,6 @@ const metaLine = computed(() => {
             :id="c.kb_container_id?.id"
           />
         </div>
-        <div v-else class="text-xs text-gray-400">No components.</div>
       </div>
     </div>
   </div>

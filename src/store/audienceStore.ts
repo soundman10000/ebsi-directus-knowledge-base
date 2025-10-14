@@ -1,5 +1,5 @@
 import { ref, watch } from 'vue';
-import { eventBus } from '../eventBus.ts';
+import { eventBus } from '../events/eventBus.ts';
 
 const STORAGE_KEY = 'audienceSelection';
 

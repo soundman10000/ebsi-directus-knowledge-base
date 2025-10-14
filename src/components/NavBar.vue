@@ -98,14 +98,26 @@ const activePageId = computed(() =>
   route.name === 'content' ? (route.params.id as string | undefined) : undefined
 );
 const isActive = (item: ExtMenuItem) => item.page?.id === activePageId.value;
+
+const headerRef = ref<HTMLElement | null>(null);
+const hideHeaderText = ref(false);
+
+onMounted(() => {
+  const ro = new ResizeObserver(entries => {
+    const w = entries[0].contentRect.width;
+    hideHeaderText.value = w < 175;
+  });
+  if (headerRef.value) ro.observe(headerRef.value);
+});
 </script>
 
 <template>
   <div class="kb-nav h-full flex flex-col">
-    <!-- Header (kept simple) -->
-    <div class="kb-header flex items-center gap-3 px-4 py-3">
-      <img :src="logoUrl" alt="Logo" class="h-9 w-9 object-contain" />
-      <span class="text-sm font-semibold tracking-wide">Knowledge Base</span>
+    <div class="kb-header" ref="headerRef" :class="{ collapsed: hideHeaderText }">
+      <img :src="logoUrl" alt="Knowledge Base Logo" class="logo" />
+      <div class="info" v-if="!hideHeaderText">
+        <div class="title">Knowledge Base</div>
+      </div>
     </div>
 
     <div class="flex-1 overflow-y-auto px-2 py-3">
@@ -200,7 +212,48 @@ const isActive = (item: ExtMenuItem) => item.page?.id === activePageId.value;
 }
 
 .kb-header {
-  border-radius: 0 !important;
+  background: linear-gradient(60deg, var(--emp-blue) 0%, var(--emp-blue-100) 100%);
+  padding: .65rem .7rem;
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  color: #fff;
+  border-radius: 0;
+  box-shadow: 0 2px 4px rgba(30, 41, 59, .18);
+}
+
+.kb-header.collapsed {
+  justify-content: center;
+}
+
+.kb-header.collapsed .logo {
+  margin: 0;
+}
+
+.kb-header .logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  object-fit: cover;
+  box-shadow: 0 4px 8px -2px rgba(0,0,0,.35);
+  background: rgba(255,255,255,.15);
+  padding: 4px;
+  backdrop-filter: blur(4px);
+}
+
+.kb-header .info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.kb-header .title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: .5px;
+  line-height: 1.1;
+  text-shadow: 0 1px 2px rgba(0,0,0,.35);
+  white-space: nowrap;
 }
 
 .kb-menu {

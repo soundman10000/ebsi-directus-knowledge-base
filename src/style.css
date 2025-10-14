@@ -5,6 +5,7 @@
 :root {
   --emp-blue: #0077b7;
   --text-primary-color: #ffffff;
+  --emp-blue-100: color-mix(in srgb, var(--emp-blue) 55%, white);
 }
 
 @layer components {

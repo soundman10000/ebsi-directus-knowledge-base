@@ -45,7 +45,7 @@ const mainContentStyle = computed(() => ({
       class="h-full bg-gray-100 border-r border-gray-100 flex flex-col flex-shrink-0"
       :style="{ width: sidebarWidth + 'px' }"
     >
-      <div class="flex-1 overflow-y-auto p-4 text-sm text-gray-600">
+      <div class="flex-1 overflow-y-auto text-sm text-gray-600">
         <NavBar />
       </div>
     </aside>

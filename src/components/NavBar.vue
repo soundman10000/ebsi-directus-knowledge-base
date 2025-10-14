@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import { gql, runQuery } from '../apollo/client';
-import { useRouter } from 'vue-router';
+import { useRouter, useRoute } from 'vue-router';
 import type { MenuQueryDataRaw, KbMenuRaw, KbPageRaw, KBMenuItem } from '../types/kb';
 import logoUrl from '../assets/logo.png';
+import { sortItems } from 'utilities';
 
 const NESTING_DEPTH = 5;
 const ROOT_NODE = 'ROOT';
@@ -14,55 +15,53 @@ const MENU_FRAGMENT = gql`
     code
     sort
     label
-    page {
-      id
-      code
-    }
+    page { id code }
   }
 `;
 
-const buildMenuSelection = (levels: number): string =>
-  levels <= 0
+const buildMenuSelection = (lvl: number): string =>
+  lvl <= 0
     ? '...MenuBaseFields'
     : `...MenuBaseFields
-  menu {
-    ${buildMenuSelection(levels - 1)}
-  }`;
+  menu { ${buildMenuSelection(lvl - 1)} }`;
 
-const buildMenuQuery = (levels: number) => gql`
+const buildMenuQuery = (lvl: number) => gql`
   ${MENU_FRAGMENT}
   query Menu($root: String!) {
     kb_menu(filter: { code: { _eq: $root } }) {
-      ${buildMenuSelection(levels)}
+      ${buildMenuSelection(lvl)}
     }
   }
 `;
 
-interface MenuVars {
-  root: string;
-}
-
+interface MenuVars { root: string }
 const menuQueryDoc = buildMenuQuery(NESTING_DEPTH);
 const variables: MenuVars = { root: ROOT_NODE };
 
-const mapPage = (raw: KbPageRaw | null) =>
-  raw ? { id: raw.id, code: raw.code } : undefined;
+const mapPage = (raw: KbPageRaw | null) => raw ? { id: raw.id, code: raw.code } : undefined;
 
-const mapMenuItem = (raw: KbMenuRaw): KBMenuItem => ({
-  id: raw.id,
-  code: raw.code,
-  sort: raw.sort ?? 0,
-  label: raw.label ?? '',
-  page: mapPage(raw.page),
-  children: (raw.menu || []).map(m => mapMenuItem(m))
-});
+type ExtMenuItem = KBMenuItem & { isOpen: boolean; children: ExtMenuItem[] };
 
-const mapMenuQueryData = (data: MenuQueryDataRaw): KBMenuItem[] =>
-  (data.kb_menu || []).map(m => mapMenuItem(m));
+const mapMenuItem = (raw: KbMenuRaw): ExtMenuItem => {
+  const children = (raw.menu || []).map(m => mapMenuItem(m));
+  return {
+    id: raw.id,
+    code: raw.code,
+    sort: raw.sort ?? 0,
+    label: raw.label ?? '',
+    page: mapPage(raw.page),
+    children: sortItems(children),
+    isOpen: false
+  };
+};
+
+const mapMenuQueryData = (data: MenuQueryDataRaw): ExtMenuItem[] =>
+  sortItems((data.kb_menu || []).map(m => mapMenuItem(m)));
+
+const menuItems = ref<ExtMenuItem[]>([]);
 
 const loading = ref(true);
 const error = ref<Error | null>(null);
-const menuItems = ref<KBMenuItem[]>([]);
 
 const fetchMenu = async () => {
   loading.value = true;
@@ -80,24 +79,25 @@ const fetchMenu = async () => {
 onMounted(fetchMenu);
 
 const router = useRouter();
+const route = useRoute();
 
-const openIds = ref<Set<string>>(new Set());
-
-const toggleNode = (id: string) => {
-  const next = new Set(openIds.value);
-  next.has(id) ? next.delete(id) : next.add(id);
-  openIds.value = next;
+const toggleNode = (item: ExtMenuItem) => {
+  item.isOpen = !item.isOpen;
 };
-
-const isOpen = (id: string) => openIds.value.has(id);
 
 const navigateToPage = (pageId?: string) => {
-  if (!pageId) return;
-  router.push({ name: 'content', params: { id: pageId } });
+  if (pageId) router.push({ name: 'content', params: { id: pageId } });
 };
 
-const sorted = (kids: KBMenuItem[]) =>
-  [...kids].sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));
+const activate = (item: ExtMenuItem) => {
+  if (item.children.length) toggleNode(item);
+  else navigateToPage(item.page?.id);
+};
+
+const activePageId = computed(() =>
+  route.name === 'content' ? (route.params.id as string | undefined) : undefined
+);
+const isActive = (item: ExtMenuItem) => item.page?.id === activePageId.value;
 </script>
 
 <template>
@@ -117,77 +117,64 @@ const sorted = (kids: KBMenuItem[]) =>
         <span v-if="error" class="text-red-600 text-xs">Error: {{ error.message }}</span>
       </div>
 
-      <ul v-if="menuItems.length" class="kb-menu">
-        <li v-for="item in sorted(menuItems)" :key="item.id">
+      <ul
+        v-if="menuItems.length"
+        class="kb-menu"
+        role="tree"
+        aria-label="Knowledge Base Navigation"
+      >
+        <li v-for="item in menuItems" :key="item.id" role="none">
           <div
             class="kb-menu-row"
-            :class="{ open: isOpen(item.id) }"
-            @click="item.children.length ? toggleNode(item.id) : navigateToPage(item.page?.id)"
+            :class="{ open: item.isOpen, active: isActive(item) }"
+            role="treeitem"
+            :aria-expanded="item.children.length ? item.isOpen : undefined"
+            tabindex="0"
+            @click="activate(item)"
           >
-            <span
-              v-if="item.children.length"
-              class="chevron"
-              :class="{ open: isOpen(item.id) }"
-            >▸</span>
+            <span v-if="item.children.length" class="chevron" :class="{ open: item.isOpen }">▸</span>
             <span class="label truncate">{{ item.label }}</span>
           </div>
 
           <transition name="kb-slide">
-            <ul
-              v-if="item.children.length && isOpen(item.id)"
-              class="kb-submenu"
-            >
-              <li
-                v-for="c in sorted(item.children)"
-                :key="c.id"
-              >
+            <ul v-if="item.children.length && item.isOpen" class="kb-submenu" role="group">
+              <li v-for="c in item.children" :key="c.id" role="none">
                 <div
                   class="kb-menu-row child"
-                  :class="{ open: isOpen(c.id) }"
-                  @click="c.children.length ? toggleNode(c.id) : navigateToPage(c.page?.id)"
+                  :class="{ open: c.isOpen, active: isActive(c) }"
+                  role="treeitem"
+                  :aria-expanded="c.children.length ? c.isOpen : undefined"
+                  tabindex="0"
+                  @click="activate(c)"
                 >
-                  <span
-                    v-if="c.children.length"
-                    class="chevron"
-                    :class="{ open: isOpen(c.id) }"
-                  >▸</span>
+                  <span v-if="c.children.length" class="chevron" :class="{ open: c.isOpen }">▸</span>
                   <span class="label truncate">{{ c.label }}</span>
                 </div>
 
                 <transition name="kb-slide">
-                  <ul
-                    v-if="c.children.length && isOpen(c.id)"
-                    class="kb-submenu"
-                  >
-                    <li
-                      v-for="g in sorted(c.children)"
-                      :key="g.id"
-                    >
+                  <ul v-if="c.children.length && c.isOpen" class="kb-submenu" role="group">
+                    <li v-for="g in c.children" :key="g.id" role="none">
                       <div
                         class="kb-menu-row child"
-                        :class="{ open: isOpen(g.id) }"
-                        @click="g.children.length ? toggleNode(g.id) : navigateToPage(g.page?.id)"
+                        :class="{ open: g.isOpen, active: isActive(g) }"
+                        role="treeitem"
+                        :aria-expanded="g.children.length ? g.isOpen : undefined"
+                        tabindex="0"
+                        @click="activate(g)"
                       >
-                        <span
-                          v-if="g.children.length"
-                          class="chevron"
-                          :class="{ open: isOpen(g.id) }"
-                        >▸</span>
+                        <span v-if="g.children.length" class="chevron" :class="{ open: g.isOpen }">▸</span>
                         <span class="label truncate">{{ g.label }}</span>
                       </div>
 
                       <transition name="kb-slide">
-                        <ul
-                          v-if="g.children.length && isOpen(g.id)"
-                          class="kb-submenu"
-                        >
-                          <li
-                            v-for="rest in sorted(g.children)"
-                            :key="rest.id"
-                          >
+                        <ul v-if="g.children.length && g.isOpen" class="kb-submenu" role="group">
+                          <li v-for="rest in g.children" :key="rest.id" role="none">
                             <div
                               class="kb-menu-row child leaf"
-                              @click="navigateToPage(rest.page?.id)"
+                              :class="{ active: isActive(rest) }"
+                              role="treeitem"
+                              tabindex="0"
+                              @click="activate(rest)"
                             >
                               <span class="label truncate">{{ rest.label }}</span>
                             </div>
@@ -221,27 +208,35 @@ const sorted = (kids: KBMenuItem[]) =>
   margin: 0;
   padding: 0;
 }
+
 .kb-menu-row {
   display: flex;
   align-items: center;
   gap: .4rem;
-  padding: .5rem .6rem;
+  padding: .3rem .375rem;
   font-size: 13px;
-  line-height: 1.1;
+  line-height: 24px;
   color: #1f2937;
   border-radius: 4px;
   cursor: pointer;
   position: relative;
   user-select: none;
   transition: background-color .15s, color .15s;
+  outline: none;
 }
-.kb-menu-row:hover {
+.kb-menu-row:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--emp-blue) 65%, white);
+}
+
+.kb-menu-row:hover,
+.kb-menu-row.active {
   background: color-mix(in srgb, var(--emp-blue) 12%, white);
 }
-.kb-menu-row.open {
-  background: color-mix(in srgb, var(--emp-blue) 18%, white);
-  font-weight: 600;
+
+.kb-menu-row.active:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--emp-blue) 70%, white);
 }
+
 .kb-menu-row.leaf:hover {
   background: color-mix(in srgb, var(--emp-blue) 15%, white);
 }
@@ -251,12 +246,13 @@ const sorted = (kids: KBMenuItem[]) =>
 }
 
 .chevron {
-  font-size: 14px;
+  font-size: 18px;
+  width: 18px;
   line-height: 1;
-  transition: transform .25s;
+  font-weight: 600;
+  transition: transform .25s, color .15s;
   display: inline-block;
-  color: #4b5563;
-  width: 14px;
+  color: #374151;
 }
 .chevron.open {
   transform: rotate(90deg);
@@ -273,17 +269,24 @@ const sorted = (kids: KBMenuItem[]) =>
   border-left: 1px solid #e5e7eb;
 }
 
+.kb-menu > li + li .kb-menu-row,
+.kb-submenu > li + li .kb-menu-row {
+  margin-top: 2px;
+}
+
 .kb-slide-enter-active,
 .kb-slide-leave-active {
   transition: all .22s ease;
   overflow: hidden;
 }
+
 .kb-slide-enter-from,
 .kb-slide-leave-to {
   opacity: 0;
   max-height: 0;
   transform: translateY(-4px);
 }
+
 .kb-slide-enter-to,
 .kb-slide-leave-from {
   opacity: 1;

@@ -61,7 +61,7 @@ const mainContentStyle = computed(() => ({
       title="Drag to resize"
     ></div>
 
-    <div class="flex-1 bg-white overflow-y-auto px-6 py-2" :style="mainContentStyle">
+    <div class="flex-1 bg-white overflow-y-auto px-6 pb-2" :style="mainContentStyle">
       <RouterView />
     </div>
 

@@ -113,16 +113,18 @@ const metaLine = computed(() => {
     </div>
 
     <div v-if="page" class="space-y-4">
-      <div v-if="page.title" class="page-title-block">
-        <BlockDispatcher
-          :key="`title-${page.title.id}`"
-          :type-name="page.title.__typename"
-          :id="page.title.id"
-        />
+      <div class="kb-sticky-header">
+        <div v-if="page.title" class="page-title-block">
+          <BlockDispatcher
+            :key="`title-${page.title.id}`"
+            :type-name="page.title.__typename"
+            :id="page.title.id"
+          />
+        </div>
+        <p v-if="!loading" class="text-xs text-gray-500 pl-6 my-2">
+          {{ metaLine }}
+        </p>
       </div>
-      <p v-if="!loading"class="text-xs text-gray-500 pl-6">
-        {{ metaLine }}
-      </p>
 
       <div>
         <div v-if="page.components?.length" class="space-y-4">
@@ -137,3 +139,15 @@ const metaLine = computed(() => {
     </div>
   </div>
 </template>
+
+<style scoped>
+.kb-sticky-header {
+  position: sticky;
+  top: 0;
+  background: #fff;
+  z-index: 30;
+  border-bottom: 1px solid #e5e7eb;
+  padding-top: .35rem;
+  padding-bottom: .55rem;
+}
+</style>

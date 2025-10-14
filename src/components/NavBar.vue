@@ -140,7 +140,9 @@ onMounted(() => {
             class="kb-menu-row"
             :class="{ open: item.isOpen, active: isActive(item) }"
             role="treeitem"
+            :aria-current="isActive(item) ? 'page' : undefined"
             :aria-expanded="item.children.length ? item.isOpen : undefined"
+            :title="item.label"
             tabindex="0"
             @click="activate(item)"
           >
@@ -155,7 +157,9 @@ onMounted(() => {
                   class="kb-menu-row child"
                   :class="{ open: c.isOpen, active: isActive(c) }"
                   role="treeitem"
+                  :aria-current="isActive(c) ? 'page' : undefined"
                   :aria-expanded="c.children.length ? c.isOpen : undefined"
+                  :title="c.label"
                   tabindex="0"
                   @click="activate(c)"
                 >
@@ -170,7 +174,9 @@ onMounted(() => {
                         class="kb-menu-row child"
                         :class="{ open: g.isOpen, active: isActive(g) }"
                         role="treeitem"
+                        :aria-current="isActive(g) ? 'page' : undefined"
                         :aria-expanded="g.children.length ? g.isOpen : undefined"
+                        :title="g.label"
                         tabindex="0"
                         @click="activate(g)"
                       >
@@ -185,6 +191,8 @@ onMounted(() => {
                               class="kb-menu-row child leaf"
                               :class="{ active: isActive(rest) }"
                               role="treeitem"
+                              :aria-current="isActive(rest) ? 'page' : undefined"
+                              :title="rest.label"
                               tabindex="0"
                               @click="activate(rest)"
                             >
@@ -274,24 +282,24 @@ onMounted(() => {
   cursor: pointer;
   position: relative;
   user-select: none;
-  transition: background-color .15s, color .15s;
+  transition: background-color .18s, color .18s, font-weight .25s;
   outline: none;
 }
 .kb-menu-row:focus-visible {
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--emp-blue) 65%, white);
 }
 
-.kb-menu-row:hover,
-.kb-menu-row.active {
-  background: color-mix(in srgb, var(--emp-blue) 12%, white);
+.kb-menu-row:hover {
+  background: color-mix(in srgb, var(--emp-blue) 10%, white);
 }
 
-.kb-menu-row.active:focus-visible {
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--emp-blue) 70%, white);
+.kb-menu-row.active {
+  background: color-mix(in srgb, var(--emp-blue) 16%, white);
+  font-weight: 600;
 }
 
 .kb-menu-row.leaf:hover {
-  background: color-mix(in srgb, var(--emp-blue) 15%, white);
+  background: color-mix(in srgb, var(--emp-blue) 13%, white);
 }
 
 .kb-menu-row.child {
@@ -319,7 +327,7 @@ onMounted(() => {
 .kb-submenu {
   margin: 2px 0 6px 0;
   padding-left: .75rem;
-  border-left: 1px solid #e5e7eb;
+  border-left: 1px solid color-mix(in srgb, var(--emp-blue) 25%, #e5e7eb);
 }
 
 .kb-menu > li + li .kb-menu-row,
@@ -345,5 +353,14 @@ onMounted(() => {
   opacity: 1;
   max-height: 600px;
   transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kb-menu-row,
+  .kb-menu-row::before,
+  .kb-slide-enter-active,
+  .kb-slide-leave-active {
+    transition: none !important;
+  }
 }
 </style>

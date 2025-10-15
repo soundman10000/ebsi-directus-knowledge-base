@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --emp-blue: #0077b7;
+  --text-primary-color: #ffffff;
+  --emp-blue-100: color-mix(in srgb, var(--emp-blue) 55%, white);
+}
+
+@layer components {
+  .app-title {
+    @apply text-xl font-semibold;
+  }
+  .kb-header {
+    background: var(--emp-blue);
+    color: var(--text-primary-color);
+    @apply rounded-md px-3 py-2 text-sm font-semibold tracking-wide shadow-sm;
+  }
+}
+
+html, body, #app {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+#app {
+}

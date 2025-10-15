@@ -1,0 +1,32 @@
+{
+  "name": "ebsi-directus-knowledge-base",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "type-check": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@apollo/client": "^3.10.8",
+    "graphql": "^16.9.0",
+    "markdown-it": "^14.1.0",
+    "mitt": "^3.0.1",
+    "vue": "^3.5.22",
+    "vue-router": "^4.4.5",
+    "v-calendar": "^3.1.0"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "^14.1.2",
+    "@types/node": "^24.7.2",
+    "@vitejs/plugin-vue": "^6.0.1",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.47",
+    "tailwindcss": "^3.4.13",
+    "typescript": "^5.6.3",
+    "vite": "^7.1.7",
+    "vue-tsc": "^2.1.6"
+  }
+}

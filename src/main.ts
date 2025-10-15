@@ -3,6 +3,8 @@ import App from './App.vue';
 import './style.css';
 import { router } from './router/index.ts';
 import { provideApollo } from './apollo/client.ts';
+import VCalendar from 'v-calendar';
+import 'v-calendar/style.css';
 
 const app = createApp(App);
 
@@ -12,4 +14,4 @@ const baseUrl = import.meta.env.DEV
 
 
 provideApollo(app, { baseUrl, token: 'jason' });
-app.use(router).mount('#app');
+app.use(router).use(VCalendar, {}).mount('#app');

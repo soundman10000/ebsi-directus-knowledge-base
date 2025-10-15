@@ -16,6 +16,7 @@ const QUERY = gql`
   fragment IdBlockTitle on kb_block_title { id }
   fragment IdContainer on kb_container { id }
   fragment IdBlockImage on kb_block_image { id }
+  fragment IdBlockDateRange on kb_date_range { id }
 
   query KbPageKbContainerById($id: ID!) {
     kb_container_by_id(id: $id) {
@@ -30,6 +31,7 @@ const QUERY = gql`
           ...IdBlockTitle
           ...IdContainer
           ...IdBlockImage
+          ...IdBlockDateRange
         }
       }
     }
